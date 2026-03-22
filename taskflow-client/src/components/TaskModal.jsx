@@ -71,16 +71,19 @@ export default function TaskModal({ task, onClose, onSave, onDelete }) {
           <div className="form-row">
             <div className="form-group">
               <label>Priority</label>
-              <select
-                name="priority"
-                className="select"
-                value={formData.priority}
-                onChange={handleChange}
-              >
-                <option value="Low">Low</option>
-                <option value="Medium">Medium</option>
-                <option value="High">High</option>
-              </select>
+              <div className="priority-selector">
+                {['Low', 'Medium', 'High'].map(p => (
+                  <button
+                    key={p}
+                    type="button"
+                    className={`priority-btn ${formData.priority === p ? 'active' : ''}`}
+                    data-priority={p}
+                    onClick={() => setFormData({ ...formData, priority: p })}
+                  >
+                    {p}
+                  </button>
+                ))}
+              </div>
             </div>
 
             <div className="form-group">

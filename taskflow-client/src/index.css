@@ -81,6 +81,53 @@ body {
   border: 1px solid var(--border-color);
 }
 
+/* Priority Selector (Pill Buttons) */
+.priority-selector {
+  display: flex;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 4px;
+  gap: 4px;
+}
+
+.priority-btn {
+  flex: 1;
+  padding: 8px 12px;
+  border-radius: calc(var(--radius-md) - 2px);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  text-align: center;
+}
+
+.priority-btn:hover {
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--text-primary);
+}
+
+.priority-btn.active[data-priority="Low"] {
+  background: rgba(0, 184, 148, 0.15);
+  color: #00b894;
+  border-color: rgba(0, 184, 148, 0.3);
+}
+
+.priority-btn.active[data-priority="Medium"] {
+  background: rgba(253, 203, 110, 0.15);
+  color: #fdcb6e;
+  border-color: rgba(253, 203, 110, 0.3);
+}
+
+.priority-btn.active[data-priority="High"] {
+  background: rgba(255, 118, 117, 0.15);
+  color: #ff7675;
+  border-color: rgba(255, 118, 117, 0.3);
+}
+
 /* Animations */
 @keyframes fadeIn {
   from { opacity: 0; transform: translateY(8px); }

@@ -222,15 +222,19 @@ export default function BoardView() {
                     value={newTask.description}
                     onChange={(e) => setNewTask({ ...newTask, description: e.target.value })}
                   />
-                  <select
-                    className="select"
-                    value={newTask.priority}
-                    onChange={(e) => setNewTask({ ...newTask, priority: e.target.value })}
-                  >
-                    <option value="Low">Low Priority</option>
-                    <option value="Medium">Medium Priority</option>
-                    <option value="High">High Priority</option>
-                  </select>
+                  <div className="priority-selector">
+                    {['Low', 'Medium', 'High'].map(p => (
+                      <button
+                        key={p}
+                        type="button"
+                        className={`priority-btn ${newTask.priority === p ? 'active' : ''}`}
+                        data-priority={p}
+                        onClick={() => setNewTask({ ...newTask, priority: p })}
+                      >
+                        {p}
+                      </button>
+                    ))}
+                  </div>
                   <div className="task-add-actions">
                     <button className="btn btn-primary btn-sm" onClick={() => handleAddTask(col.id)}>Add Task</button>
                     <button className="btn btn-secondary btn-sm" onClick={() => { setAddingTaskTo(null); setNewTask({ title: '', description: '', priority: 'Medium' }); }}>Cancel</button>
