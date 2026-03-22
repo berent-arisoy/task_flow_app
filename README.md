@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="https://raw.githubusercontent.com/username/TaskFlow/main/docs/taskflow_banner.png" alt="TaskFlow Banner" width="100%" />
+  <img src="docs/taskflow_banner.png" alt="TaskFlow Banner" width="100%" />
 
   # TaskFlow
   
