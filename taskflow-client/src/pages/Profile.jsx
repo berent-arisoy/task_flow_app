@@ -28,18 +28,25 @@ export default function Profile() {
   const fetchProfile = async () => {
     try {
       const res = await getProfile();
+      // Handle potential PascalCase from .NET serializer just in case
+      const uName = res.data.username || res.data.Username || '';
+      const uEmail = res.data.email || res.data.Email || '';
+      const cDate = res.data.createdAt || res.data.CreatedAt;
+
       setProfileForm({
-        username: res.data.username,
-        email: res.data.email
+        username: uName,
+        email: uEmail
       });
-      if (res.data.createdAt) {
-        setJoinDate(new Date(res.data.createdAt).toLocaleDateString(undefined, {
+      
+      if (cDate) {
+        setJoinDate(new Date(cDate).toLocaleDateString('en-US', {
           year: 'numeric',
           month: 'long',
           day: 'numeric'
         }));
       }
     } catch (err) {
+      console.error("Profile Fetch Error:", err);
       addToast('Failed to load profile details.', 'error');
     } finally {
       setLoading(false);
@@ -110,9 +117,9 @@ export default function Profile() {
           {/* Left Column: User Overview */}
           <section className="profile-overview-card">
             <div className="profile-avatar">
-              {profileForm.username.charAt(0).toUpperCase()}
+              {(profileForm.username || '?').charAt(0).toUpperCase()}
             </div>
-            <h2 className="profile-name">{profileForm.username}</h2>
+            <h2 className="profile-name">{profileForm.username || 'Loading...'}</h2>
             <p className="profile-email">{profileForm.email}</p>
             {joinDate && <div className="profile-badge">Member since {joinDate}</div>}
           </section>
@@ -160,16 +167,7 @@ export default function Profile() {
               <p className="section-desc">Ensure your account is using a long, random password to stay secure.</p>
               
               <form onSubmit={handlePasswordSubmit}>
-                <div className="form-group">
-                  <label>Current Password</label>
-                  <input
-                    type="password"
-                    className="input"
-                    value={passwordForm.currentPassword}
-                    onChange={(e) => setPasswordForm({...passwordForm, currentPassword: e.target.value})}
-                    required
-                  />
-                </div>
+
                 <div className="form-row">
                   <div className="form-group">
                     <label>New Password</label>

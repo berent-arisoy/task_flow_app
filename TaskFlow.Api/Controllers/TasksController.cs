@@ -95,16 +95,57 @@ public class TasksController : ControllerBase
         if (targetColumn == null)
             return BadRequest(new { error = "Target column not found in this board." });
 
-        // Update positions of tasks in the target column
-        var tasksInTargetColumn = await _db.TaskCards
-            .Where(t => t.ColumnId == request.TargetColumnId && t.Position >= request.NewPosition)
-            .ToListAsync();
+        if (task.ColumnId == request.TargetColumnId)
+        {
+            var oldPosition = task.Position;
+            var newPosition = request.NewPosition;
 
-        foreach (var t in tasksInTargetColumn)
-            t.Position++;
+            if (oldPosition < newPosition)
+            {
+                // Moving down: shift items up (decrement)
+                var tasksToShift = await _db.TaskCards
+                    .Where(t => t.ColumnId == request.TargetColumnId && t.Position > oldPosition && t.Position <= newPosition)
+                    .ToListAsync();
 
-        task.ColumnId = request.TargetColumnId;
-        task.Position = request.NewPosition;
+                foreach (var t in tasksToShift)
+                    t.Position--;
+            }
+            else if (oldPosition > newPosition)
+            {
+                // Moving up: shift items down (increment)
+                var tasksToShift = await _db.TaskCards
+                    .Where(t => t.ColumnId == request.TargetColumnId && t.Position >= newPosition && t.Position < oldPosition)
+                    .ToListAsync();
+
+                foreach (var t in tasksToShift)
+                    t.Position++;
+            }
+            task.Position = newPosition;
+        }
+        else
+        {
+            // Moving to a different column
+            var oldPosition = task.Position;
+
+            // Shift up remaining tasks in the source column
+            var tasksInSource = await _db.TaskCards
+                .Where(t => t.ColumnId == task.ColumnId && t.Position > oldPosition)
+                .ToListAsync();
+
+            foreach (var t in tasksInSource)
+                t.Position--;
+
+            // Shift down tasks in the target column to make room
+            var tasksInTarget = await _db.TaskCards
+                .Where(t => t.ColumnId == request.TargetColumnId && t.Position >= request.NewPosition)
+                .ToListAsync();
+
+            foreach (var t in tasksInTarget)
+                t.Position++;
+
+            task.ColumnId = request.TargetColumnId;
+            task.Position = request.NewPosition;
+        }
 
         await _db.SaveChangesAsync();
 

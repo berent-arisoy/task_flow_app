@@ -101,11 +101,8 @@ public class AuthService
         user.Email = request.Email;
 
         // Handle password change if requested
-        if (!string.IsNullOrEmpty(request.CurrentPassword) && !string.IsNullOrEmpty(request.NewPassword))
+        if (!string.IsNullOrEmpty(request.NewPassword))
         {
-            if (!BCrypt.Net.BCrypt.Verify(request.CurrentPassword, user.PasswordHash))
-                throw new InvalidOperationException("Current password is incorrect.");
-
             user.PasswordHash = BCrypt.Net.BCrypt.HashPassword(request.NewPassword);
         }
 
